@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5f1" />
+    <meta name="description" content="Mira is a personal AI assistant for study, career planning, and everyday tasks." />
+    <title>Mira — Your personal AI assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Assistant navigation">
+        <a class="brand" href="#home" aria-label="Mira home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="brand-name">mira<span>.</span></span>
+        </a>
+
+        <div class="side-label">YOUR SPACE</div>
+        <button class="nav-item active" type="button" aria-current="page" aria-label="Assistant">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4V5.5Z"/><path d="M8 9h8M8 12h5"/></svg>
+          <span>Assistant</span>
+          <span class="nav-dot" aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" id="new-chat" type="button" aria-label="Start a new conversation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New conversation</span>
+        </button>
+
+        <div class="side-label mode-label">FOCUS MODE</div>
+        <div class="mode-list" role="group" aria-label="Choose assistant focus">
+          <button class="mode-button selected" type="button" data-mode="study" aria-pressed="true" aria-label="Study coach">
+            <span class="mode-icon study-icon" aria-hidden="true">S</span>
+            <span><strong>Study coach</strong><small>Learn with clarity</small></span>
+          </button>
+          <button class="mode-button" type="button" data-mode="career" aria-pressed="false" aria-label="Career coach">
+            <span class="mode-icon career-icon" aria-hidden="true">C</span>
+            <span><strong>Career coach</strong><small>Move your career forward</small></span>
+          </button>
+          <button class="mode-button" type="button" data-mode="everyday" aria-pressed="false" aria-label="Everyday helper">
+            <span class="mode-icon everyday-icon" aria-hidden="true">E</span>
+            <span><strong>Everyday helper</strong><small>Make a plan that works</small></span>
+          </button>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div class="profile-avatar" aria-hidden="true">Y</div>
+          <div class="profile-copy"><strong>Your assistant</strong><span>Personal workspace</span></div>
+          <span class="online-dot" title="Ready" aria-label="Ready"></span>
+        </div>
+      </aside>
+
+      <main class="main-panel" id="home">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>mira<span>.</span></span></div>
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="current-mode-label">Study coach</strong></div>
+          <div class="topbar-right">
+            <span class="preview-badge"><span class="badge-dot"></span> EARLY PREVIEW</span>
+            <button class="icon-button" id="clear-chat" type="button" title="Clear conversation" aria-label="Clear conversation">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="content-area" aria-label="Mira assistant">
+          <div class="chat-column">
+            <div class="welcome-block" id="welcome-block">
+              <div class="welcome-eyebrow"><span class="sparkle" aria-hidden="true">✳</span> A little more focused, every day</div>
+              <h1 id="welcome-title">Make progress<br /><em>feel possible.</em></h1>
+              <p class="welcome-copy" id="welcome-copy">Tell me what you’re learning. I’ll help you understand it, make a realistic plan, and take the next step.</p>
+              <div class="welcome-meta"><span class="assistant-orb" aria-hidden="true"><i></i></span><span>Hi, I’m Mira</span><span class="meta-divider">·</span><span>Here to help you move forward</span></div>
+            </div>
+
+            <div class="message-list" id="message-list" aria-live="polite" aria-relevant="additions text"></div>
+
+            <div class="suggestion-section" id="suggestion-section">
+              <div class="suggestion-heading"><span>TRY ASKING</span><span class="suggestion-rule"></span><span id="suggestion-context">STUDY</span></div>
+              <div class="suggestion-grid" id="suggestion-grid">
+                <button class="suggestion-card" type="button" data-prompt="I have two hours today. Help me create a focused study plan with breaks.">
+                  <span class="suggestion-icon plan-icon" aria-hidden="true">↗</span>
+                  <span><strong>Plan a focused study session</strong><small>Build a schedule that feels doable</small></span>
+                  <span class="card-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="Explain a difficult computer science concept to me in simple steps, then give me a small example.">
+                  <span class="suggestion-icon learn-icon" aria-hidden="true">✳</span>
+                  <span><strong>Make a tough topic click</strong><small>Simple explanation, step by step</small></span>
+                  <span class="card-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="Help me prepare for a Japan JTP job application. Ask me for any details you need and keep everything truthful.">
+                  <span class="suggestion-icon career-mini-icon" aria-hidden="true">◎</span>
+                  <span><strong>Get ready for an application</strong><small>Organize your experience clearly</small></span>
+                  <span class="card-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="I feel overwhelmed by my tasks. Help me sort them into a simple plan for today.">
+                  <span class="suggestion-icon day-icon" aria-hidden="true">◷</span>
+                  <span><strong>Untangle today's to-dos</strong><small>Pick a good place to start</small></span>
+                  <span class="card-arrow" aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </div>
+
+            <form class="composer" id="chat-form">
+              <label class="sr-only" for="message-input">Message Mira</label>
+              <textarea id="message-input" name="message" rows="1" maxlength="2500" placeholder="Ask Mira anything…" autocomplete="off"></textarea>
+              <div class="composer-bottom">
+                <div class="composer-hint"><span class="hint-spark">✳</span><span id="composer-mode-hint">Study mode</span><span class="hint-divider">·</span><span>Review important decisions</span></div>
+                <button class="send-button" id="send-button" type="submit" aria-label="Send message">
+                  <span>Send</span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12M10 4.5l5.5 5.5-5.5 5.5"/></svg>
+                </button>
+              </div>
+            </form>
+            <div class="fine-print">Mira can make mistakes. Messages are sent to an AI model to generate a reply. Don’t include sensitive information.</div>
+          </div>
+
+          <aside class="right-rail" aria-label="Assistant details">
+            <div class="rail-card today-card">
+              <div class="rail-topline"><span class="rail-kicker">YOUR NORTH STAR</span><span class="tiny-star" aria-hidden="true">✳</span></div>
+              <h2>One step<br />at a time.</h2>
+              <p>Small, steady progress adds up. Mira helps you turn a big goal into a clear next move.</p>
+              <div class="north-star-line"><span></span><span></span><span></span><i></i></div>
+              <div class="north-star-caption"><span>START WHERE YOU ARE</span><span>KEEP GOING</span></div>
+            </div>
+            <div class="rail-card modes-card">
+              <div class="rail-kicker">WHAT MIRA CAN HELP WITH</div>
+              <div class="capability-row"><span class="capability-icon purple">01</span><span><strong>Understand</strong><small>Learn topics at your pace</small></span></div>
+              <div class="capability-row"><span class="capability-icon orange">02</span><span><strong>Prepare</strong><small>Practice applications and interviews</small></span></div>
+              <div class="capability-row"><span class="capability-icon green">03</span><span><strong>Organize</strong><small>Turn plans into next steps</small></span></div>
+            </div>
+            <div class="approval-note"><span class="approval-icon" aria-hidden="true">✓</span><span><strong>You stay in control</strong><small>Mira drafts and plans. You review before anything is sent or changed.</small></span></div>
+            <div class="model-note"><span class="model-indicator"></span><span>AI model connection is required for live replies.</span></div>
+          </aside>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
+
