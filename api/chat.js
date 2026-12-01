@@ -1,4 +1,13 @@
-const MODEL = process.env.AI_GATEWAY_MODEL || "openai/gpt-5-mini";
+const AI_BASE_URL = (process.env.AI_BASE_URL || "https://ai-gateway.vercel.sh/v1").replace(/\/+$/, "");
+const IS_LOCAL_MODEL = (() => {
+  try {
+    const host = new URL(AI_BASE_URL).hostname;
+    return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+  } catch {
+    return false;
+  }
+})();
+const MODEL = process.env.AI_MODEL || process.env.AI_GATEWAY_MODEL || (IS_LOCAL_MODEL ? "qwen3.5:4b" : "openai/gpt-5-mini");
 const MAX_MESSAGE_CHARS = 2500;
 const MAX_HISTORY_ITEMS = 12;
 
@@ -30,10 +39,10 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Use POST to send a message." });
   }
 
-  const apiKey = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+  const apiKey = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || (IS_LOCAL_MODEL ? "ollama" : "");
   if (!apiKey) {
     return res.status(503).json({
-      error: "The live AI connection is not configured yet. Add an AI Gateway key for local use, or enable Vercel OIDC for a deployed app."
+      error: "The hosted AI connection is not configured. Add an AI Gateway key, or run Mira locally with an Ollama model."
     });
   }
 
@@ -55,7 +64,7 @@ module.exports = async function handler(req, res) {
   ].join(" ");
 
   try {
-    const gatewayResponse = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+    const gatewayResponse = await fetch(`${AI_BASE_URL}/chat/completions`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -90,7 +99,10 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ reply: reply.trim(), model: data.model || MODEL });
   } catch (error) {
     console.error("AI Gateway request could not be completed:", error.message);
-    return res.status(502).json({ error: "Could not reach the AI service. Please check the connection and try again." });
+    return res.status(502).json({
+      error: IS_LOCAL_MODEL
+        ? "Could not reach Ollama on this computer. Start Ollama and confirm the selected model is installed."
+        : "Could not reach the AI service. Please check the connection and try again."
+    });
   }
 };
-

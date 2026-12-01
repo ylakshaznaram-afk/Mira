@@ -8,6 +8,9 @@
   const currentModeLabel = document.querySelector("#current-mode-label");
   const suggestionContext = document.querySelector("#suggestion-context");
   const composerModeHint = document.querySelector("#composer-mode-hint");
+  const voiceInputButton = document.querySelector("#voice-input");
+  const voiceOutputButton = document.querySelector("#voice-output");
+  const voiceStatus = document.querySelector("#voice-status");
   const modeButtons = [...document.querySelectorAll("[data-mode]")];
   const clearButtons = [document.querySelector("#clear-chat"), document.querySelector("#new-chat")];
   const modeContent = {
@@ -37,6 +40,80 @@
   let activeMode = "study";
   let history = [];
   let isSending = false;
+  let recognition = null;
+  let recognitionActive = false;
+  let voiceTranscript = "";
+  let speechRepliesEnabled = false;
+
+  function setVoiceStatus(message) {
+    voiceStatus.textContent = message;
+  }
+
+  function speakReply(text) {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = /[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? "ja-JP" : "en-IN";
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function setupVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      voiceInputButton.disabled = true;
+      voiceInputButton.title = "Voice input is not supported by this browser";
+      setVoiceStatus("Voice input unavailable in this browser");
+      return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+
+    recognition.onstart = () => {
+      recognitionActive = true;
+      voiceInputButton.classList.add("is-listening");
+      voiceInputButton.setAttribute("aria-label", "Stop listening");
+      voiceInputButton.title = "Stop listening";
+      setVoiceStatus("Listening… speak now");
+    };
+
+    recognition.onresult = (event) => {
+      let interimTranscript = "";
+      for (let index = event.resultIndex; index < event.results.length; index += 1) {
+        const transcript = event.results[index][0].transcript;
+        if (event.results[index].isFinal) voiceTranscript += `${transcript} `;
+        else interimTranscript += transcript;
+      }
+      const currentTranscript = `${voiceTranscript}${interimTranscript}`.trim();
+      if (currentTranscript) {
+        input.value = currentTranscript;
+        input.style.height = "auto";
+        input.style.height = `${Math.min(input.scrollHeight, 132)}px`;
+        setVoiceStatus(interimTranscript ? `Hearing: ${interimTranscript}` : "Got it…");
+      }
+    };
+
+    recognition.onerror = (event) => {
+      if (event.error !== "aborted") setVoiceStatus("Could not hear that; try again");
+    };
+
+    recognition.onend = () => {
+      recognitionActive = false;
+      voiceInputButton.classList.remove("is-listening");
+      voiceInputButton.setAttribute("aria-label", "Speak a message");
+      voiceInputButton.title = "Speak a message";
+      const finalText = voiceTranscript.trim();
+      voiceTranscript = "";
+      if (finalText) {
+        setVoiceStatus("Sending voice request…");
+        sendMessage(finalText, { speak: true });
+      } else {
+        setVoiceStatus("Tap the microphone to speak");
+      }
+    };
+  }
 
   function renderWelcome() {
     const content = modeContent[activeMode];
@@ -104,7 +181,7 @@
     modeButtons.forEach((button) => { button.disabled = value; });
   }
 
-  async function sendMessage(text) {
+  async function sendMessage(text, options = {}) {
     if (isSending || !text.trim()) return;
     const cleaned = text.trim().slice(0, 2500);
     addMessage("user", cleaned);
@@ -130,6 +207,7 @@
         : "I didn’t get a usable reply. Please try asking in another way.";
       history.push({ role: "assistant", content: reply });
       addMessage("assistant", reply);
+      if (options.speak || speechRepliesEnabled) speakReply(reply);
     } catch (error) {
       loading.remove();
       addMessage("assistant", error.message || "Something went wrong. Please try again.", { error: true });
@@ -164,8 +242,39 @@
     button.addEventListener("click", () => setMode(button.dataset.mode));
   });
 
+  setupVoiceInput();
+  voiceInputButton.addEventListener("click", () => {
+    if (!recognition || isSending) return;
+    if (recognitionActive) {
+      recognition.stop();
+      return;
+    }
+    voiceTranscript = "";
+    input.value = "";
+    try {
+      recognition.start();
+    } catch {
+      setVoiceStatus("Microphone is busy; try again in a moment");
+    }
+  });
+
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    voiceOutputButton.disabled = true;
+    voiceOutputButton.title = "Spoken replies are not supported by this browser";
+  }
+  voiceOutputButton.addEventListener("click", () => {
+    if (!window.speechSynthesis) return;
+    speechRepliesEnabled = !speechRepliesEnabled;
+    voiceOutputButton.setAttribute("aria-pressed", String(speechRepliesEnabled));
+    voiceOutputButton.setAttribute("aria-label", `Speak replies ${speechRepliesEnabled ? "on" : "off"}`);
+    voiceOutputButton.title = `Speak replies ${speechRepliesEnabled ? "on" : "off"}`;
+    if (!speechRepliesEnabled) window.speechSynthesis.cancel();
+    setVoiceStatus(speechRepliesEnabled ? "Spoken replies on" : "Tap the microphone to speak");
+  });
+
   function clearConversation() {
     if (isSending) return;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
     history = [];
     messageList.replaceChildren();
     document.body.classList.remove("is-chatting");
@@ -179,4 +288,3 @@
   clearButtons.forEach((button) => button.addEventListener("click", clearConversation));
   renderWelcome();
 })();
-
