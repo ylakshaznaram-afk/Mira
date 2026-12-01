@@ -108,13 +108,22 @@
               <textarea id="message-input" name="message" rows="1" maxlength="2500" placeholder="Ask Mira anything…" autocomplete="off"></textarea>
               <div class="composer-bottom">
                 <div class="composer-hint"><span class="hint-spark">✳</span><span id="composer-mode-hint">Study mode</span><span class="hint-divider">·</span><span>Review important decisions</span></div>
-                <button class="send-button" id="send-button" type="submit" aria-label="Send message">
-                  <span>Send</span>
-                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12M10 4.5l5.5 5.5-5.5 5.5"/></svg>
-                </button>
+                <div class="composer-actions">
+                  <span class="voice-status" id="voice-status" aria-live="polite">Voice ready</span>
+                  <button class="voice-button" id="voice-input" type="button" aria-label="Speak a message" title="Speak a message">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg>
+                  </button>
+                  <button class="voice-button" id="voice-output" type="button" aria-label="Speak replies off" aria-pressed="false" title="Speak replies off">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>
+                  </button>
+                  <button class="send-button" id="send-button" type="submit" aria-label="Send message">
+                    <span>Send</span>
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12M10 4.5l5.5 5.5-5.5 5.5"/></svg>
+                  </button>
+                </div>
               </div>
             </form>
-            <div class="fine-print">Mira can make mistakes. Messages are sent to an AI model to generate a reply. Don’t include sensitive information.</div>
+            <div class="fine-print">Mira can make mistakes. Messages go to the AI model; voice input uses your browser’s speech service. Don’t include sensitive information.</div>
           </div>
 
           <aside class="right-rail" aria-label="Assistant details">
@@ -139,4 +148,3 @@
     </div>
   </body>
 </html>
-
