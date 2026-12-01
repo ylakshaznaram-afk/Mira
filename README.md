@@ -1,31 +1,42 @@
 # Mira — Personal AI Assistant
 
-Mira is a small, responsive AI assistant demo with three focus modes: **Study coach**, **Career coach**, and **Everyday helper**. It can explain topics, make study plans, help draft job application materials, and organize daily tasks. It drafts and plans; the user reviews before anything is sent or changed.
+Mira is a voice-enabled assistant for study support, career preparation, and everyday planning. It can send spoken requests from supported browsers and read replies aloud. It supports either a hosted Vercel AI Gateway connection or a local Ollama model.
 
-## Run locally
+## Current capabilities and limits
 
-Requires Node.js 18 or later. No package install is needed.
+- Chat in Study, Career, and Everyday modes.
+- Voice input and spoken replies in browsers that support the Web Speech APIs.
+- Hosted model requests through Vercel AI Gateway, or local requests through Ollama.
+- Mail, calendar, WhatsApp, and GitHub are not connected yet. Mira does not currently make changes to accounts or project repositories.
 
-In PowerShell, set a Vercel AI Gateway key for the current terminal session, then start the app:
+Voice recognition is handled by the browser's speech service on supported browsers. Use text input for sensitive content.
+
+## Run locally with a local model
+
+Install [Ollama](https://ollama.com/download), then open a terminal and download a model. This example uses Qwen 3.5 4B; its download is roughly 3.3–4.0 GB, and it needs additional memory while running. Speed and quality depend on the computer.
 
 ```powershell
-$env:AI_GATEWAY_API_KEY = "your-key"
+ollama run qwen3.5:4b
+```
+
+Keep Ollama running. In a second PowerShell window, start Mira:
+
+```powershell
+$env:AI_BASE_URL = "http://127.0.0.1:11434/v1"
+$env:AI_MODEL = "qwen3.5:4b"
 node dev-server.js
 ```
 
-Open <http://127.0.0.1:3000>. Never put a real key in the source files or commit it. On Vercel, a deployed function can use the project's `VERCEL_OIDC_TOKEN` instead of a stored API key.
+Open <http://127.0.0.1:3000>. Local Ollama ignores the placeholder API credential; Mira does not need an AI Gateway key in this mode. Ollama's local OpenAI-compatible API is documented at <https://docs.ollama.com/api/openai-compatibility>.
 
-## AI connection
+## Use Vercel AI Gateway
 
-The server-side endpoint in `api/chat.js` sends chat requests to Vercel AI Gateway's OpenAI-compatible Chat Completions API. It uses `openai/gpt-5-mini` by default; set `AI_GATEWAY_MODEL` to another model ID if needed. The API key stays on the server and is never sent to the browser.
+The server-side endpoint in `api/chat.js` uses Vercel AI Gateway by default and selects `openai/gpt-5-mini`. Set a server-only `AI_GATEWAY_API_KEY` for local hosted requests, or enable Vercel OIDC for the deployed project. Never put a real key in browser code or commit it.
 
-To deploy on Vercel, enable AI Gateway access for the project so the function can authenticate with OIDC. Local runs need `AI_GATEWAY_API_KEY` or a linked Vercel OIDC token. Requests use a capped history and response length, but this demo has no durable user accounts, conversation storage, or external email/calendar integrations.
+The public Vercel deployment cannot reach an Ollama service running at `127.0.0.1` on your computer. Local model mode is for running Mira locally. A hosted model endpoint requires its own compute and may incur usage costs.
 
-## What to say in the JTP form
+## JTP application description
 
-If the form asks for a project link, use the live demo URL once deployed or this source repository if you publish it. A truthful description is:
+If asked for a project link, describe Mira accurately as a voice-enabled personal assistant application that integrates an existing language model. This project does not train or fine-tune its own foundation model.
 
-> Built Mira, a personal AI assistant prototype for study support, career preparation, and everyday planning. It uses an existing language model through Vercel AI Gateway; I did not train a custom foundation model.
-
-For **“Have you built your own AI Model?”**, answer according to the form's intended meaning. If it means training or fine-tuning a model, this project does **not** count as a custom-trained model. It is an AI-powered application that integrates an existing model.
-
+For **“Have you built your own AI Model?”**, answer **No** unless you separately trained or fine-tuned a model yourself.
